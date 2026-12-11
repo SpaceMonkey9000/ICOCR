@@ -22,7 +22,7 @@ The default shared folder is `%LOCALAPPDATA%\ICSuite\DATA`. ICDB installs `db\co
 
 ## ICOCR
 
-![ICOCR identifying an SN65HVD231 on a board and showing its SOIC-8 pinout](images/ICOCR_1.jpg)
+![ICOCR identifying an SN65HVD231 on a board and showing its SOIC-8 pinout](images/ICOCR_3.jpg)
 
 - Select a camera or choose **Open image**. Drag a box around a chip and press **Scan** or **Enter**. Clicking a detected chip outline selects and scans it immediately.
 - Click a result under **Recognised markings** to inspect the match. Double-click to confirm the result and add it to **History**. History keeps the package selection for each entry during the session.
