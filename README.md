@@ -1,4 +1,4 @@
-# ICSuite
+# ICOCR & ICDB
 
 **ICOCR** reads chip markings from a microscope camera or a saved image, matches them against the local component catalogue and displays the part information and pinout. **ICDB** is the catalogue editor for component records, chip-marking aliases, package variants and pin descriptions.
 
