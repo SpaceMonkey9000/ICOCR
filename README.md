@@ -1,60 +1,63 @@
-# ICOCR
+# ICSuite
 
-Read chip markings straight from your microscope camera.
+**ICOCR** reads chip markings from a microscope camera or a saved image, matches them against the local component catalogue and displays the part information and pinout. **ICDB** is the catalogue editor for component records, chip-marking aliases, package variants and pin descriptions.
 
-ICOCR is a Windows app for electronics repair and board inspection. It reads the text on a chip, looks it up in the ICDB catalogue, and shows the part description and available pinouts beside the image. Recognition runs locally on your PC.
+The **0.9.1** Windows release includes both apps. They use the same local database and pinout renderer. OCR runs on your PC.
 
-The current development build is **0.9.0-beta.1**, with a Qt interface for scanning, reviewing readings, and checking pinouts.
+## Download and install
 
-![ICOCR reading a 74HC14 from a live microscope image, with a pinout displayed alongside it](images/ICOCR_02.jpg)
+Open [GitHub Releases](https://github.com/SpaceMonkey9000/ICOCR/releases) and get ICDB and one ICOCR edition.
 
-## At the bench
+| Windows x64 installer | What it provides |
+| --- | --- |
+| `ICDB_0.9.1_Setup.exe` | Catalogue editor and the initial component database |
+| `ICOCR_0.9.1_CPU_Setup.exe` | Camera and OCR app for CPU recognition |
+| `ICOCR_0.9.1_GPU_Setup.exe` | Camera and OCR app with CUDA acceleration for compatible NVIDIA GPUs |
 
-1. Choose a camera or capture device, or use **Open image** for a saved photo.
-2. Drag a box around a chip and press **Scan** or **Enter**. Clicking a detected chip outline selects and scans that chip.
-3. Click a result under **Recognised markings** to see its details and available pinouts. Double-click a reading to make it the selected result and add it to **History**.
-4. If there are several package pinouts, choose the one that matches the chip. Use the mouse wheel to zoom the diagram and drag to pan. **Search datasheet** opens a browser search for the part or marking.
+1. Close both apps before installing or upgrading.
+2. Run the ICDB installer and one ICOCR installer. Both install per user and include the runtime. ICOCR CPU and GPU use the same install location, so installing one edition replaces the other.
+3. Start ICOCR, select your camera and scan a chip. For an existing catalogue, check that both apps point to the same DATA folder in **Settings → Data and documentation**.
 
-**Freeze** holds the current frame for inspection and scanning. **Focus peaking** highlights sharp detail in the preview. **Capture** saves the full-resolution frame, and **Fit** brings the whole image back into view.
+The default shared folder is `%LOCALAPPDATA%\ICSuite\DATA`. ICDB installs `db\components.sqlite` when the selected DATA folder has no database. ICOCR installs the recognition models and seeds the factory rules. Reinstalling preserves the existing database and rule files.
 
-**Live recognition** rescans the selected area as you work. It can pause OCR while the scene is unchanged and resume when the image moves. The overlay shows the selected marking and detected chip outline. Recognition settings let you scan one chip or multiple detected chips and try the experimental option to read only inside detected chip bodies.
+## ICOCR
 
-## How a marking becomes a match
+![ICOCR identifying an SN65HVD231 on a board and showing its SOIC-8 pinout](images/ICOCR_1.jpg)
 
-ICOCR ranks the OCR readings, applies recognition rules, and looks for matches in ICDB. The rules can join supported two-line markings. With a configured package classification model, package information can help interpret the reading.
+- Select a camera or choose **Open image**. Drag a box around a chip and press **Scan** or **Enter**. Clicking a detected chip outline selects and scans it immediately.
+- Click a result under **Recognised markings** to inspect the match. Double-click to confirm the result and add it to **History**. History keeps the package selection for each entry during the session.
+- Use **Search ICDB by part or marking** to look up a device directly. Choose the matching package above the pinout. **Info** shows stored function information, and **Pin info** shows available descriptions for the selected device and package. Scroll to zoom the pinout or drag to pan.
+- Use **Freeze** to hold the current frame, **Focus peaking** to check focus, and **Capture** to save a full-resolution frame. The marking and chip outlines track board movement in the live preview.
+- Open a matched device with **Open in ICDB**, stage a new device with **Add to ICDB**, or attach a top marking with **Add alias**. After saving in ICDB, use **Settings → Tools → Reload database** in ICOCR.
 
-A saved **marking alias** links the text printed on a chip to its catalogue entry. This is useful when the top marking differs from the full part number. If a marking matches several devices, review the candidates before choosing one. The **Diagnostics** tab shows the OCR lines, candidates, and rules used in the last scan.
+### Recognition and diagnostics
 
-Before relying on a pinout at the bench, check the marking, physical package, and manufacturer’s datasheet.
+The fast scan path and live OCR sleep reduce unnecessary processing. Live OCR can resume when the scene changes, when you select a new region or when you start a manual scan.
 
-## Working with ICDB
+Matching uses the component catalogue and saved chip-marking aliases. Some aliases are restricted by package. If a short marking has several candidates, compare the package and check the manufacturer’s datasheet. **Search datasheet** opens a search for the active part or marking.
 
-ICOCR and [ICDB](https://github.com/SpaceMonkey9000/ICDB) use the same **ICSuite DATA** folder. ICDB is where you edit component records, maintain marking aliases, and publish pinout diagrams.
+Enable **Diagnostics** in **Settings → View** to inspect OCR lines, candidate matches and rules applied. **Save diagnostics ZIP** exports the original frame, the annotated frame and a text report.
 
-**History** keeps readings for the current session. From a selected reading, you can use **Open in ICDB** to open the matched device, **Add to ICDB** to start a new component record, or **Add alias** to attach the observed marking to an existing device. In this beta, those actions require the matching ICDB source build with its Qt environment set up.
+## ICDB
 
-After saving changes in ICDB, use **Settings → Tools → Reload database** in ICOCR to pick up the updated catalogue and pinout references.
+![ICDB showing the BTS70012-1ESP component record, function information and pinout](images/ICDB_1.jpg)
 
-## Examples
+- **Components** searches and edits device records, function information and source references, including available datasheet excerpts, truth tables and electrical data. Use **Aliases** to manage chip markings and their package restrictions.
+- **Pinout library** edits package layouts, pin numbers, names and assignments. A device can have multiple package variants, with pin descriptions specific to that device and variant.
+- **Import** previews catalogue and pinout changes. ICDB supports part-number CSV and structured JSON import, and can export catalogue data as JSON.
+- **View changes** lists staged edits. **Save** commits them to the shared SQLite database and keeps a rolling `components.sqlite.bak` beside it.
 
-Reading a microcontroller marking and displaying a database reference.
+Both apps draw pinout diagrams directly from the saved definitions. After an ICDB save and a database reload in ICOCR, the latest saved pinout is available at the bench.
 
-![ICOCR reading an MC908-series microcontroller marking](images/ICOCR_01.jpg)
+## Screenshots
 
-Reading an LM2901M marking and showing the LM2901 pinout.
+| ICOCR | ICDB |
+| --- | --- |
+| [74HC86 pin descriptions](images/ICOCR_2.jpg) | [Pinout library and device assignments](images/ICDB_2.jpg) |
+| [Multiple detected chips](images/ICOCR_3.jpg) | [74HC14 pin descriptions](images/ICDB_3.jpg) |
+| [Microcontroller package pinout](images/ICOCR_4.jpg) | [Import view](images/ICDB_4.jpg) |
+| [DS1307 identification](images/ICOCR_5.jpg) | |
 
-![ICOCR reading LM2901M and displaying an LM2901 pinout reference](images/ICOCR_04.jpg)
+## Report an issue
 
-## Getting started
-
-1. Download a Windows installer or portable build. Use the CPU build for OCR without an NVIDIA GPU, or the GPU build for CUDA acceleration on compatible NVIDIA hardware. [ICOCR releases](https://github.com/SpaceMonkey9000/ICOCR/releases)
-2. Install or extract ICOCR, and install the separate **ICSuite DATA** package for the component database and reference files. Both packaged app builds include their Python runtime.
-3. Start ICOCR and check the DATA location in **Settings → Data and documentation**, especially if you already use ICDB.
-
-The catalogue and pinout library are still growing. Faint or damaged markings, very small packages, and short codes can still need a manual lookup.
-
-For more detail, see the [installation notes](ICOCR/README.md), [user guide](ICOCR/docs/USER_GUIDE.md), [troubleshooting guide](ICOCR/docs/TROUBLESHOOTING.md), and [changelog](ICOCR/CHANGELOG.md).
-
-## Reporting a missed reading
-
-Include a clear chip image, the expected marking, what ICOCR read, and the application version. Add the last scan’s diagnostic output when available. [Open an issue](https://github.com/SpaceMonkey9000/ICOCR/issues)
+Include the app version and steps to reproduce the problem. For an ICOCR recognition issue, include the expected and actual readings and a diagnostics ZIP when available. For ICDB, include the database version shown in the status bar. [Open a GitHub issue](https://github.com/SpaceMonkey9000/ICOCR/issues).
